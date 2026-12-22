@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A little world for Sam ♡</title>
+    <meta
+      name="description"
+      content="A pastel scrapbook birthday surprise made exclusively for Sam."
+    />
+    <meta name="theme-color" content="#FCE7EF" />
+    <link rel="icon" type="image/svg+xml" href="./heart-favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!--
+      Hidden static form so Netlify Forms automatically detects "birthday-wish"
+      during build time and emails Sam's birthday wish to you.
+      Enable email notifications in Netlify Dashboard:
+      Site configuration → Notifications → Emails and webhooks → Form submission notifications
+    -->
+    <form
+      name="birthday-wish"
+      method="POST"
+      data-netlify="true"
+      data-netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="birthday-wish" />
+      <input name="bot-field" />
+      <input type="text" name="from" />
+      <textarea name="wish"></textarea>
+      <input type="text" name="submittedAt" />
+    </form>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
