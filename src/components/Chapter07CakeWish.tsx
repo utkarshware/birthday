@@ -38,11 +38,6 @@ interface ConfettiPiece {
 
 const CANDLE_X = [108, 138, 168, 198, 228];
 
-const encodeForm = (data: Record<string, string>) =>
-  Object.keys(data)
-    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
-    .join('&');
-
 export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
   content,
   recipientName,
@@ -183,22 +178,21 @@ export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
     setShowFloatingHearts(false);
   };
 
-  const handleWishSubmit = async (e: React.FormEvent) => {
+  const handleWishSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!wishText.trim() || submitting) return;
+    const body = new URLSearchParams();
+    new FormData(e.currentTarget).forEach((value, key) => body.set(key, String(value)));
+    body.set('wish', wishText.trim());
+    body.set('submittedAt', new Date().toISOString());
     setSubmitting(true);
     setSubmitError(false);
 
     try {
-      const response = await fetch('/', {
+      const response = await fetch('/__forms.html', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encodeForm({
-          'form-name': 'birthday-wish',
-          from: recipientName,
-          wish: wishText.trim(),
-          submittedAt: new Date().toISOString(),
-        }),
+        body,
       });
       if (!response.ok) throw new Error('Wish submission failed');
 
@@ -260,10 +254,11 @@ export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
             <form
               name="birthday-wish"
               method="POST"
-              data-netlify="true"
               onSubmit={handleWishSubmit}
             >
               <input type="hidden" name="form-name" value="birthday-wish" />
+              <input name="bot-field" hidden tabIndex={-1} autoComplete="off" />
+              <input type="hidden" name="from" value={recipientName} />
               <h1 className="wish-headline">{content.wishHeadline}</h1>
               <p className="wish-subtext">{content.wishSubtext}</p>
 
