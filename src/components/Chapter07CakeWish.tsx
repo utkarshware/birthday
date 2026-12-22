@@ -55,6 +55,7 @@ export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
 }) => {
   const [step, setStep] = useState<'wish' | 'cake'>(() => (wishSubmitted ? 'cake' : 'wish'));
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [justDelivered, setJustDelivered] = useState(false);
   const [lit, setLit] = useState<boolean[]>([true, true, true, true, true]);
   const [celebrated, setCelebrated] = useState(false);
@@ -186,10 +187,10 @@ export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
     e.preventDefault();
     if (!wishText.trim() || submitting) return;
     setSubmitting(true);
+    setSubmitError(false);
 
     try {
-      // Submit through Netlify Forms (when hosted on Netlify, Netlify emails you the wish!)
-      await fetch('/', {
+      const response = await fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: encodeForm({
@@ -199,12 +200,14 @@ export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
           submittedAt: new Date().toISOString(),
         }),
       });
-    } catch {
-      // In local dev / offline preview, still proceed gracefully so Sam sees the magic
-    } finally {
-      setSubmitting(false);
+      if (!response.ok) throw new Error('Wish submission failed');
+
       setJustDelivered(true);
       onWishSubmitted();
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -272,6 +275,8 @@ export const Chapter07CakeWish: React.FC<Chapter07CakeWishProps> = ({
                 onChange={(e) => onWishTextChange(e.target.value)}
                 required
               />
+
+              {submitError && <p role="alert">Your wish couldn’t be sent. Please try again.</p>}
 
               <div className="finale-btns">
                 <button type="submit" className="btn-primary" disabled={submitting || !wishText.trim()}>
