@@ -98,6 +98,7 @@ export const SITE_CONTENT: BirthdaySiteContent = {
     eyebrow: "Mini Music Journal",
     title: "Songs That Remind Me of You",
 
+    subtitle: "",
     songs: [
       {
         id: "song-1",
@@ -209,6 +210,7 @@ export const SITE_CONTENT: BirthdaySiteContent = {
     // ↓ Replace the 4 image files in `public/images/` and customize the captions!
     photos: [
       {
+        dateTag: "",
         id: "mem-1",
         src: "./images/main1.jpeg", // ← Replace with your real photo
         alt: "Favourite picture of my love",
@@ -219,6 +221,7 @@ export const SITE_CONTENT: BirthdaySiteContent = {
         tapeColor: "pink",
       },
       {
+        dateTag: "",
         id: "mem-2",
         src: "./images/firsttime.jpeg", // ← Replace with your real photo
         alt: "A moment I will never forget",
@@ -228,6 +231,7 @@ export const SITE_CONTENT: BirthdaySiteContent = {
         tapeColor: "lilac",
       },
       {
+        dateTag: "",
         id: "mem-3",
         src: "./images/cutie.jpeg", // ← Replace with your real photo
         alt: "Sam’s cutest random picture",
@@ -237,6 +241,7 @@ export const SITE_CONTENT: BirthdaySiteContent = {
         tapeColor: "cream",
       },
       {
+        dateTag: "",
         id: "mem-4",
         src: "./images/last.jpeg", // ← Replace with your real photo
         alt: "A memory I wish I could relive",
