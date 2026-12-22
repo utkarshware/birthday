@@ -14,14 +14,13 @@ import { SecretModal } from './components/SecretModal';
 import { SITE_CONTENT } from './data/content';
 import type { SecretMessage, SongItem } from './types';
 import { audioEngine, type AudioSnapshot } from './utils/audioEngine';
-import { loadPersistedState, savePersistedState } from './utils/persistence';
+import { EMPTY_PROGRESS } from './utils/progress';
 
 export const App: React.FC = () => {
   const [chapterIndex, setChapterIndex] = useState<number>(0);
   const [maxReached, setMaxReached] = useState<number>(0);
 
-  // Persistent state across chapters (never resets when changing pages!)
-  const [persisted, setPersisted] = useState(() => loadPersistedState());
+  const [progress, setProgress] = useState(EMPTY_PROGRESS);
   const [activeSecretModal, setActiveSecretModal] = useState<SecretMessage | null>(null);
 
   // Global music player state (stays alive across ALL chapters!)
@@ -31,10 +30,6 @@ export const App: React.FC = () => {
   useEffect(() => {
     document.title = SITE_CONTENT.siteBrand;
   }, []);
-
-  useEffect(() => {
-    savePersistedState(persisted);
-  }, [persisted]);
 
   useEffect(() => {
     const unsub = audioEngine.subscribe(setAudioSnapshot);
@@ -55,13 +50,13 @@ export const App: React.FC = () => {
   const handleNext = () => goToChapter(chapterIndex + 1);
 
   const handleRestart = () => {
-    setChapterIndex(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
+    window.location.reload();
   };
 
   // Secrets
   const handleDiscoverSecret = (secret: SecretMessage) => {
-    setPersisted((prev) => ({
+    setProgress((prev) => ({
       ...prev,
       foundSecrets: prev.foundSecrets.includes(secret.id)
         ? prev.foundSecrets
@@ -72,7 +67,7 @@ export const App: React.FC = () => {
 
   // Coupons
   const handleToggleRedeemCoupon = (couponId: string) => {
-    setPersisted((prev) => ({
+    setProgress((prev) => ({
       ...prev,
       redeemedCoupons: prev.redeemedCoupons.includes(couponId)
         ? prev.redeemedCoupons.filter((id) => id !== couponId)
@@ -82,11 +77,11 @@ export const App: React.FC = () => {
 
   // Wish
   const handleWishTextChange = (wishText: string) => {
-    setPersisted((prev) => ({ ...prev, wishText }));
+    setProgress((prev) => ({ ...prev, wishText }));
   };
 
   const handleWishSubmitted = () => {
-    setPersisted((prev) => ({ ...prev, wishSubmitted: true }));
+    setProgress((prev) => ({ ...prev, wishSubmitted: true }));
   };
 
   // Audio player handlers
@@ -153,7 +148,7 @@ export const App: React.FC = () => {
           <Chapter02Welcome
             content={SITE_CONTENT.welcome}
             secret={secrets[0]}
-            secretFound={persisted.foundSecrets.includes(secrets[0].id)}
+            secretFound={progress.foundSecrets.includes(secrets[0].id)}
             onDiscoverSecret={handleDiscoverSecret}
             onBack={handleBack}
             onNext={handleNext}
@@ -166,7 +161,7 @@ export const App: React.FC = () => {
             audioSnapshot={audioSnapshot}
             onSelectSong={handleSelectSong}
             secret={secrets[1]}
-            secretFound={persisted.foundSecrets.includes(secrets[1].id)}
+            secretFound={progress.foundSecrets.includes(secrets[1].id)}
             onDiscoverSecret={handleDiscoverSecret}
             onBack={handleBack}
             onNext={handleNext}
@@ -177,7 +172,7 @@ export const App: React.FC = () => {
           <Chapter04Letter
             content={SITE_CONTENT.letter}
             secret={secrets[2]}
-            secretFound={persisted.foundSecrets.includes(secrets[2].id)}
+            secretFound={progress.foundSecrets.includes(secrets[2].id)}
             onDiscoverSecret={handleDiscoverSecret}
             onBack={handleBack}
             onNext={handleNext}
@@ -188,7 +183,7 @@ export const App: React.FC = () => {
           <Chapter05Memories
             content={SITE_CONTENT.memories}
             secret={secrets[3]}
-            secretFound={persisted.foundSecrets.includes(secrets[3].id)}
+            secretFound={progress.foundSecrets.includes(secrets[3].id)}
             onDiscoverSecret={handleDiscoverSecret}
             onBack={handleBack}
             onNext={handleNext}
@@ -198,9 +193,9 @@ export const App: React.FC = () => {
         {chapterIndex === 5 && (
           <Chapter06Surprises
             content={SITE_CONTENT.surprises}
-            redeemedCoupons={persisted.redeemedCoupons}
+            redeemedCoupons={progress.redeemedCoupons}
             onToggleRedeem={handleToggleRedeemCoupon}
-            foundSecrets={persisted.foundSecrets}
+            foundSecrets={progress.foundSecrets}
             secret={secrets[4]}
             onDiscoverSecret={handleDiscoverSecret}
             onBack={handleBack}
@@ -212,8 +207,8 @@ export const App: React.FC = () => {
           <Chapter07CakeWish
             content={SITE_CONTENT.finale}
             recipientName={SITE_CONTENT.recipientName}
-            wishText={persisted.wishText}
-            wishSubmitted={persisted.wishSubmitted}
+            wishText={progress.wishText}
+            wishSubmitted={progress.wishSubmitted}
             onWishTextChange={handleWishTextChange}
             onWishSubmitted={handleWishSubmitted}
             onBack={handleBack}
@@ -241,7 +236,7 @@ export const App: React.FC = () => {
       {activeSecretModal && (
         <SecretModal
           secret={activeSecretModal}
-          foundCount={persisted.foundSecrets.length}
+          foundCount={progress.foundSecrets.length}
           totalCount={secrets.length}
           onClose={() => setActiveSecretModal(null)}
         />
